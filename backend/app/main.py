@@ -1,0 +1,58 @@
+"""FastAPI application setup and API router registration."""
+
+import logging
+from contextlib import asynccontextmanager
+from collections.abc import AsyncIterator
+
+from fastapi import FastAPI
+from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import JSONResponse
+from sqlalchemy import text
+from sqlalchemy.exc import SQLAlchemyError
+
+from app.config import settings
+from app.database import Base, engine
+from app.routers import auth, files, public_share, shares, uploads
+
+logger = logging.getLogger(__name__)
+
+
+@asynccontextmanager
+async def lifespan(_: FastAPI) -> AsyncIterator[None]:
+    for directory in (settings.chunks_dir, settings.files_dir):
+        try:
+            directory.mkdir(parents=True, exist_ok=True)
+        except OSError as error:
+            logger.warning("Could not create local storage directory %s: %s", directory, error)
+    Base.metadata.create_all(bind=engine)
+    yield
+
+
+app = FastAPI(title="CloudShare API", lifespan=lifespan)
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=settings.cors_origin_list,
+    allow_credentials=True,
+    allow_methods=["*"],
+    allow_headers=["*"],
+    allow_private_network=True,
+)
+
+app.include_router(auth.router, prefix="/api")
+app.include_router(uploads.router, prefix="/api")
+app.include_router(files.router, prefix="/api")
+app.include_router(shares.router, prefix="/api")
+app.include_router(public_share.router, prefix="/api")
+
+
+@app.get("/api/health", response_model=None)
+def health() -> dict[str, str] | JSONResponse:
+    try:
+        with engine.connect() as connection:
+            connection.execute(text("SELECT 1"))
+    except SQLAlchemyError:
+        return JSONResponse(
+            status_code=503,
+            content={"status": "error", "database": "unreachable"},
+        )
+    return {"status": "ok", "database": "ok"}
