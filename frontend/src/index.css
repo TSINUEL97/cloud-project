@@ -1,0 +1,291 @@
+:root {
+  font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  color: #334057;
+  background: #f8f9fc;
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  font-optical-sizing: auto;
+  font-weight: 400;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  min-width: 320px;
+  min-height: 100vh;
+  margin: 0;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.login-logo {
+  margin: 0 auto 1rem;
+  display: block;
+}
+
+button,
+input {
+  font: inherit;
+}
+
+button {
+  cursor: pointer;
+}
+
+button:focus-visible,
+a:focus-visible {
+  outline: 3px solid #5366db66;
+  outline-offset: 2px;
+}
+
+::selection {
+  color: #27325a;
+  background: #dfe3ff;
+}
+
+.share-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 20;
+  display: grid;
+  place-items: center;
+  overflow-y: auto;
+  padding: 24px;
+  background: #18213a88;
+}
+
+.share-dialog {
+  width: min(100%, 560px);
+  max-height: calc(100vh - 48px);
+  overflow-y: auto;
+  padding: 25px;
+  border: 1px solid #e7e9f0;
+  border-radius: 12px;
+  background: #fff;
+  box-shadow: 0 18px 55px #18213a33;
+}
+
+.share-dialog-heading {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 20px;
+}
+
+.share-dialog-heading h2 {
+  max-width: 430px;
+  overflow-wrap: anywhere;
+  margin: 0;
+  color: #202b42;
+  font-size: 19px;
+  font-weight: 700;
+}
+
+.share-close-button {
+  display: grid;
+  width: 32px;
+  height: 32px;
+  flex: 0 0 auto;
+  place-items: center;
+  border: 1px solid #e2e6ee;
+  border-radius: 6px;
+  color: #68748a;
+  background: #fff;
+  font-size: 22px;
+  line-height: 1;
+}
+
+.share-form {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 8px;
+}
+
+.share-form label,
+.share-created > label {
+  color: #49556c;
+  font-size: 11px;
+  font-weight: 650;
+}
+
+.share-form select,
+.share-form input {
+  width: 100%;
+  height: 39px;
+  margin-bottom: 7px;
+  padding: 0 10px;
+  border: 1px solid #dfe3eb;
+  border-radius: 6px;
+  color: #364158;
+  background: #fff;
+  font: inherit;
+  font-size: 12px;
+}
+
+.share-form select:focus,
+.share-form input:focus,
+.share-url-row input:focus {
+  outline: 0;
+  border-color: #8d99e3;
+  box-shadow: 0 0 0 3px #5366db13;
+}
+
+.share-create-button {
+  justify-self: start;
+  margin-top: 3px;
+}
+
+.share-error {
+  margin-top: 12px;
+}
+
+.share-created {
+  margin-top: 19px;
+}
+
+.share-url-row {
+  display: flex;
+  gap: 8px;
+  margin-top: 7px;
+}
+
+.share-url-row input {
+  width: 100%;
+  min-width: 0;
+  height: 36px;
+  padding: 0 9px;
+  border: 1px solid #dfe3eb;
+  border-radius: 6px;
+  color: #4a5871;
+  background: #f9faff;
+  font-size: 11px;
+}
+
+.share-links-section {
+  margin-top: 24px;
+}
+
+.share-links-section h3 {
+  margin: 0 0 9px;
+  color: #303b52;
+  font-size: 13px;
+}
+
+.share-links-list {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.share-link-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px;
+  border: 1px solid #edf0f5;
+  border-radius: 7px;
+}
+
+.share-link-details {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  color: #778398;
+  font-size: 11px;
+}
+
+.share-badge {
+  padding: 4px 7px;
+  border-radius: 10px;
+  font-size: 9px;
+  font-weight: 700;
+}
+
+.share-badge.open {
+  color: #26734f;
+  background: #eaf8f0;
+}
+
+.share-badge.password {
+  color: #5362bd;
+  background: #eef0ff;
+}
+
+.share-list-state {
+  margin: 0;
+  padding: 13px 10px;
+  border: 1px dashed #e2e6ee;
+  border-radius: 7px;
+  color: #8993a5;
+  font-size: 11px;
+  text-align: center;
+}
+
+.share-revoke-button {
+  flex: 0 0 auto;
+}
+
+.share-dialog-footer {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: 20px;
+  padding-top: 15px;
+  border-top: 1px solid #edf0f4;
+}
+
+.file-actions .share-button {
+  padding-right: 6px;
+  padding-left: 6px;
+}
+
+.public-share-card {
+  width: min(100%, 440px);
+}
+
+.public-share-card h1 {
+  overflow-wrap: anywhere;
+}
+
+.public-share-size {
+  margin: 7px 0 0;
+  color: #7e899d;
+  font-size: 12px;
+}
+
+.public-share-form {
+  margin-top: 22px;
+}
+
+@media (max-width: 520px) {
+  .share-overlay {
+    padding: 12px;
+  }
+
+  .share-dialog {
+    max-height: calc(100vh - 24px);
+    padding: 19px;
+  }
+
+  .share-url-row {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  .share-url-row .download-button {
+    align-self: flex-end;
+  }
+}
