@@ -39,7 +39,7 @@ logger = logging.getLogger(__name__)
 class UploadInit(BaseModel):
     filename: str = Field(min_length=1, max_length=MAX_FILENAME_LENGTH)
     size: int = Field(gt=0, le=settings.max_file_size)
-    chunk_size: int = Field(gt=0, le=MAX_CHUNK_SIZE)
+    chunk_size: int = Field(ge=5 * 1024 * 1024, le=MAX_CHUNK_SIZE)
     sha256: Sha256
 
     @field_validator("filename")
