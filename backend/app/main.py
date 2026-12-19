@@ -41,7 +41,13 @@ app.add_middleware(
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
+    expose_headers=["*"],
 )
+
+
+@app.options("/{rest_of_path:path}")
+async def preflight_handler(rest_of_path: str) -> JSONResponse:
+    return JSONResponse(content={}, status_code=200)
 
 app.include_router(auth.router, prefix="/api")
 app.include_router(uploads.router, prefix="/api")
