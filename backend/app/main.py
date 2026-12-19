@@ -67,3 +67,18 @@ def health() -> dict[str, str] | JSONResponse:
             content={"status": "error", "database": "unreachable"},
         )
     return {"status": "ok", "database": "ok"}
+
+
+@app.get("/api/dbcheck", response_model=None)
+def dbcheck() -> JSONResponse:
+    """Temporary: show users table columns to diagnose migration state."""
+    try:
+        with engine.connect() as connection:
+            result = connection.execute(text(
+                "SELECT column_name, data_type FROM information_schema.columns "
+                "WHERE table_name='users' ORDER BY ordinal_position"
+            ))
+            columns = [{"name": row[0], "type": row[1]} for row in result]
+        return JSONResponse(content={"users_columns": columns})
+    except SQLAlchemyError as e:
+        return JSONResponse(status_code=500, content={"error": str(e)})
