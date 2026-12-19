@@ -1,10 +1,7 @@
-const configuredApiUrl = import.meta.env.VITE_API_URL || ''
-
-if (import.meta.env.PROD && !configuredApiUrl) {
-  console.error('VITE_API_URL must be set in Vercel.')
-}
-
-export const API_URL = configuredApiUrl.replace(/\/+$/, '')
+// API requests are proxied through Vercel rewrites to avoid CORS issues.
+// The VITE_API_URL is intentionally left empty so all /api/* calls go to
+// the same origin and Vercel forwards them to the backend.
+export const API_URL = ''
 
 export async function api(path, options = {}, token) {
   const headers = new Headers(options.headers)
@@ -29,4 +26,3 @@ export async function api(path, options = {}, token) {
   }
   return response
 }
-
