@@ -82,3 +82,16 @@ def dbcheck() -> JSONResponse:
         return JSONResponse(content={"users_columns": columns})
     except SQLAlchemyError as e:
         return JSONResponse(status_code=500, content={"error": str(e)})
+
+
+@app.post("/api/migrate", response_model=None)
+def migrate() -> JSONResponse:
+    """Temporary: rename email to student_id."""
+    try:
+        with engine.connect() as connection:
+            connection.execute(text("ALTER TABLE users RENAME COLUMN email TO student_id"))
+            connection.execute(text("ALTER TABLE users ALTER COLUMN student_id TYPE VARCHAR(4)"))
+            connection.commit()
+        return JSONResponse(content={"status": "migration complete"})
+    except SQLAlchemyError as e:
+        return JSONResponse(status_code=500, content={"error": str(e)})
