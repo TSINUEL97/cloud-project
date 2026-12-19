@@ -29,7 +29,10 @@ async def lifespan(_: FastAPI) -> AsyncIterator[None]:
     yield
 
 
-ALLOWED_ORIGINS = settings.cors_origin_list or ["https://cloud-project-ruddy.vercel.app"]
+ALLOWED_ORIGINS = list({
+    *settings.cors_origin_list,
+    "https://cloud-project-ruddy.vercel.app",
+})
 
 app = FastAPI(title="CloudShare API", lifespan=lifespan)
 app.add_middleware(
