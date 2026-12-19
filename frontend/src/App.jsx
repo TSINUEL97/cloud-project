@@ -41,7 +41,7 @@ function Icon({ name, size = 20 }) {
 
 function AuthenticatedApp() {
   const [token, setToken] = useState(() => localStorage.getItem('cloudshare_token'))
-  const [email, setEmail] = useState(() => localStorage.getItem('cloudshare_email') || '')
+  const [studentId, setStudentId] = useState(() => localStorage.getItem('cloudshare_student_id') || '')
   const [password, setPassword] = useState('')
   const [isRegistering, setIsRegistering] = useState(false)
   const [files, setFiles] = useState([])
@@ -109,12 +109,12 @@ function AuthenticatedApp() {
         `/api/auth/${isRegistering ? 'register' : 'login'}`,
         {
           method: 'POST',
-          body: JSON.stringify({ email, password }),
+          body: JSON.stringify({ student_id: studentId, password }),
         },
       )
       const data = await response.json()
       localStorage.setItem('cloudshare_token', data.access_token)
-      localStorage.setItem('cloudshare_email', email)
+      localStorage.setItem('cloudshare_student_id', studentId)
       setToken(data.access_token)
       setPassword('')
     } catch (cause) {
@@ -126,9 +126,9 @@ function AuthenticatedApp() {
 
   function signOut() {
     localStorage.removeItem('cloudshare_token')
-    localStorage.removeItem('cloudshare_email')
+    localStorage.removeItem('cloudshare_student_id')
     setToken(null)
-    setEmail('')
+    setStudentId('')
     setFiles([])
     setError('')
     setNotice('')
@@ -295,14 +295,17 @@ function AuthenticatedApp() {
               : 'Sign in to pick up right where you left off.'}
           </p>
           <form className="auth-form" onSubmit={handleAuth}>
-            <label htmlFor="email">Email address</label>
+            <label htmlFor="student_id">Student ID</label>
             <input
-              id="email"
-              type="email"
-              autoComplete="email"
-              placeholder="you@example.com"
-              value={email}
-              onChange={(event) => setEmail(event.target.value)}
+              id="student_id"
+              type="text"
+              inputMode="numeric"
+              autoComplete="username"
+              placeholder="e.g. 2602"
+              maxLength={4}
+              pattern="\d{4}"
+              value={studentId}
+              onChange={(event) => setStudentId(event.target.value.replace(/\D/g, '').slice(0, 4))}
               required
             />
             <label htmlFor="password">Password</label>
@@ -357,8 +360,8 @@ function AuthenticatedApp() {
             <p>Your files are only visible to you.</p>
           </div>
           <button className="account-button" type="button" onClick={signOut}>
-            <span className="avatar">{(email || 'U')[0].toUpperCase()}</span>
-            <span className="account-email">{email || 'Your account'}</span>
+            <span className="avatar">{(studentId || 'S')[0].toUpperCase()}</span>
+            <span className="account-email">{studentId ? `ID: ${studentId}` : 'Your account'}</span>
             <Icon name="logout" size={18} />
           </button>
         </div>
