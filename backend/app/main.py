@@ -86,10 +86,19 @@ def dbcheck() -> JSONResponse:
 
 @app.post("/api/migrate", response_model=None)
 def migrate() -> JSONResponse:
-    """Temporary: rename email to student_id."""
+    """Temporary: rename email to student_id and clear old data."""
     try:
         with engine.connect() as connection:
-            connection.execute(text("ALTER TABLE users RENAME COLUMN email TO student_id"))
+            # Check current state
+            result = connection.execute(text(
+                "SELECT column_name FROM information_schema.columns "
+                "WHERE table_name='users' AND column_name='email'"
+            ))
+            if result.fetchone():
+                connection.execute(text("ALTER TABLE users RENAME COLUMN email TO student_id"))
+            # Clear existing rows that have email-format values (not valid student IDs)
+            connection.execute(text("DELETE FROM users WHERE student_id !~ '^[0-9]{4}$'"))
+            # Now resize safely
             connection.execute(text("ALTER TABLE users ALTER COLUMN student_id TYPE VARCHAR(4)"))
             connection.commit()
         return JSONResponse(content={"status": "migration complete"})
