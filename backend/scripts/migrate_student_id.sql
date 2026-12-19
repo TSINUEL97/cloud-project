@@ -1,16 +1,13 @@
--- Migration: replace email column with student_id on the users table
--- Run this in Supabase: SQL Editor → paste → Run
+-- Run this in Supabase SQL Editor if the tables do not exist yet.
+-- If the backend has already created the tables via SQLAlchemy, skip this file entirely
+-- and let Render redeploy the backend against Supabase — the tables will be created correctly.
 
--- 1. Drop the existing unique index on email
-DROP INDEX IF EXISTS ix_users_email;
+CREATE TABLE IF NOT EXISTS users (
+    id          VARCHAR(36)  PRIMARY KEY,
+    student_id  VARCHAR(4)   NOT NULL UNIQUE,
+    password_hash VARCHAR(255) NOT NULL,
+    created_at  TIMESTAMPTZ  NOT NULL DEFAULT now(),
+    CONSTRAINT chk_users_student_id CHECK (student_id ~ '^\d{4}$')
+);
 
--- 2. Rename the column
-ALTER TABLE users RENAME COLUMN email TO student_id;
-
--- 3. Resize the column to 4 characters and add a format constraint
-ALTER TABLE users
-    ALTER COLUMN student_id TYPE VARCHAR(4),
-    ADD CONSTRAINT chk_users_student_id CHECK (student_id ~ '^\d{4}$');
-
--- 4. Recreate the unique index under the new name
-CREATE UNIQUE INDEX ix_users_student_id ON users (student_id);
+CREATE INDEX IF NOT EXISTS ix_users_student_id ON users (student_id);

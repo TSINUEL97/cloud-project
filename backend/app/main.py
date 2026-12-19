@@ -19,6 +19,7 @@ logger = logging.getLogger(__name__)
 
 @asynccontextmanager
 async def lifespan(_: FastAPI) -> AsyncIterator[None]:
+    logger.info("CORS origins configured: %s", settings.cors_origin_list)
     for directory in (settings.chunks_dir, settings.files_dir):
         try:
             directory.mkdir(parents=True, exist_ok=True)
