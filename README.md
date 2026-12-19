@@ -158,19 +158,23 @@ npm run dev
 # /api/* requests are proxied to http://localhost:8000
 ```
 
-### S3 / LocalStack
+### Storage (Supabase)
 
-For local S3 storage, start LocalStack and create the bucket:
+This project uses [Supabase Storage](https://supabase.com/docs/guides/storage) as its S3-compatible object store. The backend talks to it via boto3 using Supabase's S3-compatible API endpoint.
 
-```bash
-# Start LocalStack (Docker)
-docker run -d -p 4566:4566 localstack/localstack
+1. Create a bucket named `cloudshare` (or any name) in your Supabase project dashboard under **Storage**.
+2. Set the following variables in `backend/.env`:
 
-# Create the bucket
-aws --endpoint-url=http://localhost:4566 s3 mb s3://cloudshare
+```env
+S3_ENDPOINT_URL=https://<project-ref>.supabase.co/storage/v1/s3
+S3_BUCKET=cloudshare
+S3_REGION=us-east-1
+S3_USE_PATH_STYLE=true
+AWS_ACCESS_KEY_ID=<your-supabase-s3-access-key>
+AWS_SECRET_ACCESS_KEY=<your-supabase-s3-secret-key>
 ```
 
-The backend defaults to `S3_ENDPOINT_URL=http://localhost:4566`, so no additional configuration is needed for local development.
+You can find the S3 access key and secret in your Supabase dashboard under **Project Settings → Storage → S3 Access Keys**.
 
 ---
 
@@ -183,11 +187,11 @@ Create `backend/.env` based on `.env.example`:
 | `DATABASE_URL` | `postgresql+psycopg2://postgres:postgres@localhost:5432/cloudshare` | PostgreSQL connection string |
 | `JWT_SECRET` | *(required)* | Secret key for signing JWT tokens — use a long random string in production |
 | `STORAGE_DIR` | `storage` | Local directory for chunk staging |
-| `S3_ENDPOINT_URL` | `http://localhost:4566` | S3-compatible endpoint |
-| `S3_BUCKET` | `cloudshare` | S3 bucket name |
-| `S3_REGION` | `us-east-1` | AWS region |
-| `AWS_ACCESS_KEY_ID` | `test` | S3 access key |
-| `AWS_SECRET_ACCESS_KEY` | `test` | S3 secret key |
+| `S3_ENDPOINT_URL` | *(required)* | Supabase S3 endpoint: `https://<project-ref>.supabase.co/storage/v1/s3` |
+| `S3_BUCKET` | `cloudshare` | Supabase storage bucket name |
+| `S3_REGION` | `us-east-1` | Region (Supabase accepts `us-east-1`) |
+| `AWS_ACCESS_KEY_ID` | *(required)* | Supabase S3 access key |
+| `AWS_SECRET_ACCESS_KEY` | *(required)* | Supabase S3 secret key |
 | `MAX_FILE_SIZE` | `5368709120` | Maximum upload size in bytes (default 5 GB) |
 | `ACCESS_TOKEN_MINUTES` | `1440` | JWT lifetime in minutes (default 24 hours) |
 | `CORS_ORIGINS` | `http://localhost:5173` | Comma-separated list of allowed CORS origins |
